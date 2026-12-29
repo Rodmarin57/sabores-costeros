@@ -360,15 +360,17 @@ footer .fn{font-family:'Anton';letter-spacing:.06em;text-transform:uppercase}
 .dr-f textarea{height:70px}
 .dr-f .hint{margin-top:2px}
 
-/* cantidad en cada producto: - 0 + */
-.stp{display:flex;align-items:center;gap:8px}
-.qn{font-family:'Anton';font-size:25px;min-width:30px;text-align:center;color:var(--navy);line-height:1}
-.mn{width:44px;height:44px;border-radius:50%;padding:0 0 3px;background:#fff;color:var(--navy);border:3px solid var(--navy);box-shadow:none;font-family:'Barlow Condensed';font-weight:600;font-size:32px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* cantidad en cada producto: - 0 + (compacto, mismas proporciones que el precio) */
+.stp{display:flex;align-items:center;gap:4px;margin-left:auto}
+.ft{flex-wrap:wrap;row-gap:8px}
+.stp .add,.stp .mn{width:36px;height:36px;font-size:25px;padding:0 0 2px}
+.qn{font-family:'Anton';font-size:20px;min-width:24px;text-align:center;color:var(--navy);line-height:1}
+.mn{border-radius:50%;background:#fff;color:var(--navy);border:2.5px solid var(--navy);box-shadow:none;font-family:'Barlow Condensed';font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mn:active{transform:scale(.92)}
-.card:not(.tiene) .mn{opacity:.35}
+.card:not(.tiene) .mn{opacity:.3}
 .card.tiene .qn{color:var(--coral)}
 .card.tiene{box-shadow:6px 7px 0 var(--coral)}
-@media(max-width:720px){.mn{width:38px;height:38px;font-size:27px}.qn{font-size:22px;min-width:24px}.stp{gap:6px;justify-content:flex-end}.card.tiene{box-shadow:4px 5px 0 var(--coral)}}
+@media(max-width:720px){.stp .add,.stp .mn{width:32px;height:32px;font-size:22px}.qn{font-size:18px;min-width:20px}.stp{gap:3px;justify-content:flex-end}.card.tiene{box-shadow:4px 5px 0 var(--coral)}}
 </style>
 </head>
 <body>
