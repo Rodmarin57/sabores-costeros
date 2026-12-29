@@ -359,6 +359,16 @@ footer .fn{font-family:'Anton';letter-spacing:.06em;text-transform:uppercase}
 .line{padding:16px 0}
 .dr-f textarea{height:70px}
 .dr-f .hint{margin-top:2px}
+
+/* cantidad en cada producto: - 0 + */
+.stp{display:flex;align-items:center;gap:8px}
+.qn{font-family:'Anton';font-size:25px;min-width:30px;text-align:center;color:var(--navy);line-height:1}
+.mn{width:44px;height:44px;border-radius:50%;padding:0 0 3px;background:#fff;color:var(--navy);border:3px solid var(--navy);box-shadow:none;font-family:'Barlow Condensed';font-weight:600;font-size:32px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mn:active{transform:scale(.92)}
+.card:not(.tiene) .mn{opacity:.35}
+.card.tiene .qn{color:var(--coral)}
+.card.tiene{box-shadow:6px 7px 0 var(--coral)}
+@media(max-width:720px){.mn{width:38px;height:38px;font-size:27px}.qn{font-size:22px;min-width:24px}.stp{gap:6px;justify-content:flex-end}.card.tiene{box-shadow:4px 5px 0 var(--coral)}}
 </style>
 </head>
 <body>
@@ -510,7 +520,7 @@ MENU.forEach(c => {
     return `<article class="card" data-id="${it.id}">
       <div class="ph" style="background:${c.color}">${badge}${ICONS[c.icono]}</div>
       <div class="bd"><h4>${it.n}</h4><p>${it.d}</p>${vars}
-        <div class="ft"><span class="pr"><span class="price">${money(p0)}</span>${antes}</span><button class="add" type="button" aria-label="Agregar ${it.n}">+</button></div></div>
+        <div class="ft"><span class="pr"><span class="price">${money(p0)}</span>${antes}</span><div class="stp"><button class="mn" type="button" aria-label="Quitar uno de ${it.n}">−</button><span class="qn" aria-live="polite">0</span><button class="add" type="button" aria-label="Agregar ${it.n}">+</button></div></div></div>
     </article>`;
   }).join("");
   menuEl.insertAdjacentHTML("beforeend", `<section class="cat" id="cat-${c.id}"><h3>${c.nombre}<i class="ci">${ICONS[c.icono]}</i></h3><div class="cdesc">${c.desc}</div><div class="grid">${cards}</div></section>`);
@@ -524,14 +534,12 @@ menuEl.addEventListener("click", e => {
   if (vb) {
     $$(".vars button", card).forEach(b => b.classList.toggle("on", b === vb));
     $(".price", card).textContent = money(it.vars[+vb.dataset.i].p);
+    paintCards();
     return;
   }
-  if (e.target.closest(".add")) {
-    const vi = it.vars ? +($(".vars .on", card).dataset.i) : -1;
-    addToCart(it, vi);
-    const b = $(".add", card); b.textContent = "✓"; b.classList.add("ok");
-    setTimeout(() => { b.textContent = "+"; b.classList.remove("ok"); }, 900);
-  }
+  const vi = it.vars ? +($(".vars .on", card).dataset.i) : -1;
+  if (e.target.closest(".add")) addToCart(it, vi);
+  else if (e.target.closest(".mn")) quitarUno(it, vi);
 });
 
 /* ---------- barra de categorias (cual va a la vista) ---------- */
@@ -555,8 +563,23 @@ function addToCart(it, vi) {
   if (f) f.q++; else cart.push({key, id: it.id, vi, q: 1});
   save(); paint();
 }
+function quitarUno(it, vi) {
+  const f = cart.find(l => l.key === it.id + "|" + vi);
+  if (!f) return;
+  f.q--; cart = cart.filter(x => x.q > 0); save(); paint();
+}
+function paintCards() {
+  $$(".card").forEach(card => {
+    const it = ITEMS[card.dataset.id], on = $(".vars .on", card);
+    const f = cart.find(l => l.key === it.id + "|" + (it.vars ? +on.dataset.i : -1));
+    const q = f ? f.q : 0;
+    $(".qn", card).textContent = q;
+    card.classList.toggle("tiene", q > 0);
+  });
+}
 const lineInfo = l => { const it = ITEMS[l.id]; const v = l.vi >= 0 ? it.vars[l.vi] : null; return {n: it.n, v: v ? v.n : "", p: v ? v.p : it.p}; };
 function paint() {
+  paintCards();
   const n = cart.reduce((a, l) => a + l.q, 0), tot = cart.reduce((a, l) => a + l.q * lineInfo(l).p, 0);
   $("#cartN").textContent = n;
   $("#cartbar").classList.toggle("on", n > 0 && !drawerOpen);
